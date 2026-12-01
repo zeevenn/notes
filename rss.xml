@@ -6,8 +6,8 @@
     <link>https://zeevenn.github.io/notes/notes/</link>
     <description>Personal frontend knowledge base</description>
     <language>zh-CN</language>
-    <pubDate>Tue, 01 Dec 2026 11:18:28 GMT</pubDate>
-    <lastBuildDate>Tue, 01 Dec 2026 11:18:28 GMT</lastBuildDate>
+    <pubDate>Tue, 01 Dec 2026 11:20:56 GMT</pubDate>
+    <lastBuildDate>Tue, 01 Dec 2026 11:20:56 GMT</lastBuildDate>
     <generator>@vuepress/plugin-feed</generator>
     <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
     <category>后端</category>
@@ -7934,9 +7934,258 @@ console<span class="token punctuation">.</span><span class="token function">log<
 <figure><img src="https://raw.githubusercontent.com/dribble-njr/typora-njr/master/img/example1.png" alt="example" tabindex="0" loading="lazy"><figcaption>example</figcaption></figure>
 <h2>执行上下文栈</h2>
 <p>执行上下文栈（Execution Context Stack）也叫调用栈。普通同步调用中，进入函数时将其执行上下文压入栈顶，调用者暂停；函数返回后弹出，调用者继续执行。</p>
-<p>沿用上面的例子，只列出脚本和两个示例函数的上下文，栈从左到右表示从栈底到栈顶：</p>
-<p>| 执行时刻             | 栈中的上下文         |<br>
-|</p>
+<p>下面的调用顺序是脚本 → <code>baz()</code> → <code>bar()</code> → <code>foo()</code>：</p>
+<div class="language-javascript" data-ext="js" data-title="js"><pre class="language-javascript"><code>console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'global execution context'</span><span class="token punctuation">)</span>
+
+<span class="token keyword">function</span> <span class="token function">foo</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'foo 正在执行'</span><span class="token punctuation">)</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'foo 结束执行'</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">bar</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'bar 正在执行'</span><span class="token punctuation">)</span>
+  <span class="token function">foo</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'bar 结束执行'</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">baz</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'baz 正在执行'</span><span class="token punctuation">)</span>
+  <span class="token function">bar</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'baz 结束执行'</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">baz</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'program successfully executed'</span><span class="token punctuation">)</span>
+
+<span class="token comment">// global execution context</span>
+<span class="token comment">// baz 正在执行</span>
+<span class="token comment">// bar 正在执行</span>
+<span class="token comment">// foo 正在执行</span>
+<span class="token comment">// foo 结束执行</span>
+<span class="token comment">// bar 结束执行</span>
+<span class="token comment">// baz 结束执行</span>
+<span class="token comment">// program successfully executed</span>
+</code></pre></div><p>调用过程中，上下文依次入栈，再按相反顺序出栈：</p>
+<figure><img src="https://raw.githubusercontent.com/dribble-njr/typora-njr/master/img/example2.png" alt="执行上下文栈" tabindex="0" loading="lazy"><figcaption>执行上下文栈</figcaption></figure>
+<p>调用栈记录当前的调用关系；异步回调与任务队列如何配合调用栈执行见 。变量沿哪一层环境查找，则由作用域链决定。</p>
+<h2>作用域链</h2>
+<p>作用域决定名称在哪些代码中可见。变量从当前作用域沿作用域链（Scope Chain）逐级向外查找，找到同名绑定就停止。这里的绑定是变量名与其值之间的关联；外层关系由函数定义的位置决定，不由谁调用这个函数决定。</p>
+<div class="language-javascript" data-ext="js" data-title="js"><pre class="language-javascript"><code><span class="token keyword">var</span> color <span class="token operator">=</span> <span class="token string">'blue'</span>
+
+<span class="token keyword">function</span> <span class="token function">readColor</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>color<span class="token punctuation">)</span> <span class="token comment">// blue</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">changeColor</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">var</span> color <span class="token operator">=</span> <span class="token string">'red'</span>
+  <span class="token function">readColor</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">changeColor</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre></div><p>作用域的嵌套关系，以及调用 <code>readColor()</code> 时的调用栈与作用域链：</p>
+<div class="language-text" data-ext="text" data-title="text"><pre class="language-text"><code>全局环境
+┌──────────────────────────────┐
+│ ├── color: 'blue'            │
+│ ├── readColor()              │
+│ │   ┌──────────────────────┐ │
+│ │   │                      │ │
+│ │   └──────────────────────┘ │
+│ └── changeColor()            │
+│     ┌──────────────────────┐ │
+│     │ └── color: 'red'     │ │
+│     └──────────────────────┘ │
+└──────────────────────────────┘
+
+调用栈：  脚本 → changeColor → readColor
+作用域链：readColor → 全局环境
+</code></pre></div><p>此时调用栈中有 <code>changeColor()</code>，但从嵌套关系可以看到，<code>readColor</code> 定义在全局环境中，与 <code>changeColor</code> 是并列关系，并不在 <code>changeColor</code> 内部。<code>readColor()</code> 自身没有声明 <code>color</code>，向外查找只会进入全局环境，因此读到的是 <code>'blue'</code>。</p>
+<p>上例中的全局环境不等于全局对象。浏览器普通脚本顶层的 <code>var</code> 声明通常对应 <code>window</code> 的属性，顶层 <code>let</code>、<code>const</code> 的绑定也在全局环境中，但不会成为 <code>window</code> 的属性。</p>
+<h3>上下文出栈与闭包</h3>
+<p>函数返回后，其上下文出栈，但这不意味着局部绑定立即消失。内部函数可以保留对外层环境的引用，这种函数与其外层环境的组合称为闭包：</p>
+<div class="language-javascript" data-ext="js" data-title="js"><pre class="language-javascript"><code><span class="token keyword">function</span> <span class="token function">createCounter</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">let</span> count <span class="token operator">=</span> <span class="token number">0</span>
+
+  <span class="token keyword">return</span> <span class="token keyword">function</span> <span class="token function">increment</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    count <span class="token operator">+=</span> <span class="token number">1</span>
+    <span class="token keyword">return</span> count
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">const</span> counter <span class="token operator">=</span> <span class="token function">createCounter</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token function">counter</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token comment">// 1</span>
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token function">counter</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token comment">// 2</span>
+</code></pre></div><p><code>createCounter()</code> 已经返回，<code>counter</code> 仍能访问并修改同一个 <code>count</code> 绑定。后续调用 <code>counter()</code> 会建立新的函数执行上下文，不会让 <code>createCounter()</code> 的上下文重新入栈。</p>
+<h2>词法环境与变量环境</h2>
+<p>现行规范用环境记录（Environment Record）保存变量名等标识符的绑定，记录通过 <code>[[OuterEnv]]</code> 引用外层环境，形成作用域链。函数创建时，会通过内部槽 <code>[[Environment]]</code> 保存当时的外层环境。</p>
+<p>执行上下文通过两个字段关联这些环境记录：</p>
+<ul>
+<li><code>LexicalEnvironment</code>：变量查找的起点。</li>
+<li><code>VariableEnvironment</code>：保存 <code>var</code> 声明所创建绑定的环境。</li>
+</ul>
+<p>它们可以指向同一个环境记录，也可以指向不同的记录，并不是分别只存 <code>let</code> / <code>const</code> 和 <code>var</code> 的两种容器。</p>
+<h3>块级作用域</h3>
+<p><code>let</code>、<code>const</code> 的块级作用域会改变变量查找的起点。以下函数采用严格模式（使函数体直接共用一层函数环境），其中 <code>var a</code> 与块内的 <code>let b</code>、<code>const c</code> 属于不同环境：</p>
+<div class="language-javascript" data-ext="js" data-title="js"><pre class="language-javascript"><code><span class="token keyword">function</span> <span class="token function">demo</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token string">'use strict'</span>
+  <span class="token keyword">var</span> a <span class="token operator">=</span> <span class="token number">1</span>
+
+  <span class="token punctuation">{</span>
+    <span class="token keyword">let</span> b <span class="token operator">=</span> <span class="token number">2</span>
+    <span class="token keyword">const</span> c <span class="token operator">=</span> <span class="token number">3</span>
+    console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>a<span class="token punctuation">,</span> b<span class="token punctuation">,</span> c<span class="token punctuation">)</span> <span class="token comment">// 1 2 3</span>
+  <span class="token punctuation">}</span>
+
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>a<span class="token punctuation">)</span> <span class="token comment">// 1</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">demo</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre></div><p>执行块内的 <code>console.log</code> 时，环境关系如下：</p>
+<div class="language-text" data-ext="text" data-title="text"><pre class="language-text"><code>LexicalEnvironment
+        │
+        ▼
+块环境记录 { b: 2, c: 3 }
+        │ [[OuterEnv]]
+        ▼
+函数环境记录 { a: 1 } ◀── VariableEnvironment
+        │ [[OuterEnv]]
+        ▼
+      外层环境
+</code></pre></div><p><code>let b</code> 和 <code>const c</code> 的绑定保存在块环境记录里，<code>var a</code> 的绑定保存在函数环境记录里。查找三个变量都从 <code>LexicalEnvironment</code> 开始：<code>b</code>、<code>c</code> 在当前块中找到，<code>a</code> 则沿外层环境找到。不会因为 <code>a</code> 用 <code>var</code> 声明，就改从 <code>VariableEnvironment</code> 开始查找。</p>
+<p>离开块后，查找起点恢复到函数环境，<code>b</code>、<code>c</code> 不再能从外部访问。<code>VariableEnvironment</code> 始终指向本次函数调用的变量环境。</p>
+<h3>绑定建立与初始化</h3>
+<p>绑定可以先建立，再初始化为具体的值。函数体或块中的语句开始执行前，会先处理对应的声明：</p>
+<ul>
+<li><code>var</code> 声明的绑定会预先建立；没有同名参数、函数声明等影响时，初始值为 <code>undefined</code>。声明中的赋值仍在执行到对应语句时发生。</li>
+<li><code>let</code>、<code>const</code> 的绑定进入作用域时就已建立，但要到执行声明时才初始化；此前访问会抛出 <code>ReferenceError</code>，这段时间称为暂时性死区。</li>
+<li>脚本、模块或函数体顶层的函数声明会预先绑定到函数对象，因此可以在声明语句之前调用。</li>
+</ul>
+<div class="language-javascript" data-ext="js" data-title="js"><pre class="language-javascript"><code><span class="token keyword">function</span> <span class="token function">demo</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>a<span class="token punctuation">)</span> <span class="token comment">// undefined</span>
+  <span class="token keyword">var</span> a <span class="token operator">=</span> <span class="token number">1</span>
+
+  <span class="token punctuation">{</span>
+    console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>a<span class="token punctuation">)</span> <span class="token comment">// ReferenceError</span>
+    <span class="token keyword">let</span> a <span class="token operator">=</span> <span class="token number">2</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">demo</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre></div><p>块内的 <code>a</code> 已经遮蔽了外层的 <code>a</code>。查找找到这个尚未初始化的绑定就会报错，不会继续向外查找。变量提升描述的是声明的提前处理，代码中的赋值语句不会被移动。声明方式的对比见 。</p>
+<h2>作用域与绑定示例</h2>
+<h3>修改外层绑定</h3>
+<div class="language-javascript" data-ext="js" data-title="js"><pre class="language-javascript"><code><span class="token keyword">var</span> n <span class="token operator">=</span> <span class="token number">100</span>
+
+<span class="token keyword">function</span> <span class="token function">foo</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  n <span class="token operator">=</span> <span class="token number">200</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">foo</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>n<span class="token punctuation">)</span> <span class="token comment">// 200</span>
+</code></pre></div><p><code>foo()</code> 没有声明局部的 <code>n</code>，赋值会沿作用域链找到并修改外层的 <code>n</code>。</p>
+<h3>局部声明遮蔽外层变量</h3>
+<div class="language-javascript" data-ext="js" data-title="js"><pre class="language-javascript"><code><span class="token keyword">function</span> <span class="token function">foo</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>n<span class="token punctuation">)</span> <span class="token comment">// undefined</span>
+  <span class="token keyword">var</span> n <span class="token operator">=</span> <span class="token number">200</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>n<span class="token punctuation">)</span> <span class="token comment">// 200</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">var</span> n <span class="token operator">=</span> <span class="token number">100</span>
+<span class="token function">foo</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre></div><p>局部 <code>n</code> 在进入函数时已建立并初始化为 <code>undefined</code>，遮蔽了外层的 <code>n</code>。执行赋值后，局部 <code>n</code> 才变为 <code>200</code>。</p>
+<h3>未执行的赋值与已建立的绑定</h3>
+<div class="language-javascript" data-ext="js" data-title="js"><pre class="language-javascript"><code><span class="token keyword">var</span> a <span class="token operator">=</span> <span class="token number">100</span>
+
+<span class="token keyword">function</span> <span class="token function">foo</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>a<span class="token punctuation">)</span> <span class="token comment">// undefined</span>
+  <span class="token keyword">return</span>
+  <span class="token keyword">var</span> a <span class="token operator">=</span> <span class="token number">200</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">foo</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre></div><p><code>var a</code> 的绑定会提前建立并初始化为 <code>undefined</code>；<code>return</code> 后的赋值 <code>a = 200</code> 不会执行。</p>
+<h3>非严格模式下给未声明名称赋值</h3>
+<p>在非严格模式、且外层没有声明 <code>b</code> 时：</p>
+<div class="language-javascript" data-ext="js" data-title="js"><pre class="language-javascript"><code><span class="token keyword">function</span> <span class="token function">foo</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">var</span> a <span class="token operator">=</span> <span class="token punctuation">(</span>b <span class="token operator">=</span> <span class="token number">10</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">foo</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>b<span class="token punctuation">)</span> <span class="token comment">// 10</span>
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>a<span class="token punctuation">)</span> <span class="token comment">// ReferenceError</span>
+</code></pre></div><p><code>a</code> 是局部变量，<code>b = 10</code> 则会在全局对象上创建属性。<code>console.log(a)</code> 访问不到函数内的局部变量，会抛出异常。严格模式下，给未声明的 <code>b</code> 赋值时就会抛出 <code>ReferenceError</code>。</p>
+<h3>参数与外层同名变量</h3>
+<div class="language-javascript" data-ext="js" data-title="js"><pre class="language-javascript"><code><span class="token keyword">var</span> foo <span class="token operator">=</span> <span class="token number">1</span>
+
+<span class="token keyword">function</span> <span class="token function">bar</span><span class="token punctuation">(</span><span class="token parameter">foo</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>foo<span class="token punctuation">)</span> <span class="token comment">// 123</span>
+  foo <span class="token operator">=</span> <span class="token number">234</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">bar</span><span class="token punctuation">(</span><span class="token number">123</span><span class="token punctuation">)</span>
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>foo<span class="token punctuation">)</span> <span class="token comment">// 1</span>
+</code></pre></div><p>形参 <code>foo</code> 初始化为实参值 <code>123</code>，在函数内遮蔽外层的同名变量。<code>foo = 234</code> 修改的是参数绑定，外层的 <code>foo</code> 仍为 <code>1</code>。</p>
+<h2>this 绑定</h2>
+<p><code>this</code> 是执行时关联的绑定值，不能理解成“当前函数的调用者”。对普通函数，它取决于调用方式：</p>
+<div class="language-javascript" data-ext="js" data-title="js"><pre class="language-javascript"><code><span class="token keyword">function</span> <span class="token function">readThis</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token string">'use strict'</span>
+  <span class="token keyword">return</span> <span class="token keyword">this</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">const</span> obj <span class="token operator">=</span> <span class="token punctuation">{</span> readThis <span class="token punctuation">}</span>
+
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>obj<span class="token punctuation">.</span><span class="token function">readThis</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">===</span> obj<span class="token punctuation">)</span> <span class="token comment">// true</span>
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token function">readThis</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token comment">// undefined</span>
+</code></pre></div><p>现行规范通过当前上下文的环境记录解析 <code>this</code>。普通函数的函数环境记录保存自己的 <code>this</code> 绑定；箭头函数没有自己的 <code>this</code> 绑定，会沿外层环境查找。</p>
+<p>顶层 <code>this</code> 也要区分代码类型：浏览器普通脚本中是 <code>window</code>，ES 模块中是 <code>undefined</code>，Node.js CommonJS 文件中是模块包装函数接收到的 <code>module.exports</code>。具体调用规则见 。</p>
+<h2>历史规范中的模型</h2>
+<p>ES3 和 ES5 将可执行代码分为全局代码、函数代码和 <code>eval</code> 代码三类，并分别使用过不同的规范模型。以下术语用于解释相应版本的行为，不应与现行规范的字段混作同一套数据结构。</p>
+<h3>ES3 中的执行上下文</h3>
+<p>ES3 用变量对象、作用域链和 <code>this</code> 值描述执行上下文。</p>
+<h4>变量对象（Variable Object，VO）</h4>
+<p>变量对象保存声明的变量和函数；在函数代码中还保存形参。进入函数、执行函数体之前，会进行变量实例化：</p>
+<ol>
+<li>建立形参绑定，使用传入的实参初始化；没有对应实参时为 <code>undefined</code>。</li>
+<li>处理函数声明，将函数对象绑定到函数名；若已有同名绑定则会覆盖。</li>
+<li>为尚不存在的 <code>var</code> 名称建立绑定，初始值为 <code>undefined</code>；同名的已有参数或函数绑定不会被这一步覆盖。</li>
+</ol>
+<p>赋值表达式要等执行到那条语句时才运行：</p>
+<div class="language-javascript" data-ext="js" data-title="js"><pre class="language-javascript"><code><span class="token keyword">function</span> <span class="token function">baz</span><span class="token punctuation">(</span><span class="token parameter">a<span class="token punctuation">,</span> b</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>v1<span class="token punctuation">,</span> v2<span class="token punctuation">)</span> <span class="token comment">// undefined undefined</span>
+
+  <span class="token keyword">function</span> <span class="token function">foo</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token string">'foo'</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token keyword">var</span> v1
+  <span class="token keyword">var</span> v2 <span class="token operator">=</span> <span class="token string">'v2'</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>v2<span class="token punctuation">)</span> <span class="token comment">// v2</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">baz</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span>
+</code></pre></div><p>函数体开始执行前，绑定可以示意为：</p>
+<div class="language-text" data-ext="text" data-title="text"><pre class="language-text"><code>a         → 1
+b         → 2
+arguments → 对应本次调用的 arguments 对象
+foo       → 函数对象
+v1        → undefined
+v2        → undefined
+</code></pre></div><p><code>v2</code> 在执行到 <code>var v2 = 'v2'</code> 时才变为字符串 <code>'v2'</code>。</p>
+<h4>活动对象（Activation Object，AO）</h4>
+<p>进入函数上下文时创建活动对象，并把它用作该次调用的变量对象。它会先获得 <code>arguments</code> 属性，再参与变量实例化。AO 是函数上下文中的 VO，不是 VO 在执行阶段变成的另一种对象。</p>
+<h4>函数的 <code>[[Scope]]</code></h4>
+<p>ES3 中，函数创建时通过内部属性 <code>[[Scope]]</code> 保存当时的作用域链；调用时，将本次调用的 AO 放到这条链的最前面：</p>
+<div class="language-text" data-ext="text" data-title="text"><pre class="language-text"><code>函数调用的作用域链 = 当前调用的 AO + 函数创建时保存的 [[Scope]]
+</code></pre></div><h3>ES5 中的执行上下文</h3>
+<p>ES5 改用词法环境（Lexical Environment）描述名称绑定及其外层关系。词法环境由环境记录（保存绑定）和外层词法环境引用组成；这些外层引用连接起来，仍然构成作用域链。</p>
+<p>执行上下文包含三个相关部分：</p>
+<ul>
+<li><code>LexicalEnvironment</code>：解析变量名时从哪个环境开始查找。</li>
+<li><code>VariableEnvironment</code>：<code>var</code> 和函数声明的绑定放在哪个环境中。</li>
+<li><code>ThisBinding</code>：当前上下文关联的 <code>this</code> 值。</li>
+</ul>
+<p><code>LexicalEnvironment</code> 和 <code>VariableEnvironment</code> 都引用词法环境，建立上下文时指向同一个环境。执行 <code>catch</code> 等代码时，变量查找的起点可以临时改变，但 <code>var</code> 声明所在的环境不会因此改变。它们不是两种分别只存某类变量的容器。</p>
 ]]></content:encoded>
       <enclosure url="https://raw.githubusercontent.com/dribble-njr/typora-njr/master/img/example1.png" type="image/png"/>
     </item>
